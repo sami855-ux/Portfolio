@@ -60,10 +60,7 @@ export function MainProjects() {
   } | null>(null)
 
   useEffect(() => {
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth",
-    })
+    window.scrollTo({ top: 0 })
   }, [])
 
   // Parse projects
@@ -146,7 +143,7 @@ export function MainProjects() {
           <div className="mb-10 sm:mb-12 space-y-4">
             {/* iOS Spotlight Search Bar */}
             <div className="relative w-full max-w-md">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
+              <Search className="absolute z-10 left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400 pointer-events-none" />
               <input
                 type="text"
                 value={searchQuery}

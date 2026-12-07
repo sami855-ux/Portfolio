@@ -49,13 +49,13 @@ const Header = () => {
       if (location.pathname === "/") {
         const el = document.getElementById("services")
         if (el) {
-          el.scrollIntoView({ behavior: "smooth" })
+          el.scrollIntoView()
         }
       } else {
         navigate("/")
         setTimeout(() => {
           const el = document.getElementById("services")
-          if (el) el.scrollIntoView({ behavior: "smooth" })
+          if (el) el.scrollIntoView()
         }, 300)
       }
     }

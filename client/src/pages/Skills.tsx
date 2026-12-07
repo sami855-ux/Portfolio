@@ -4,8 +4,11 @@ import { renderSkillIcon } from "@/lib/skillIcons"
 import { useSkillsQuery } from "@/hooks/usePortfolioQueries"
 import { Skeleton } from "@/components/ui/skeleton"
 
+const CORE_TAB = "Core"
+const CORE_PER_CATEGORY = 3
+
 export default function Skills() {
-  const [activeCategory, setActiveCategory] = useState("All")
+  const [activeCategory, setActiveCategory] = useState(CORE_TAB)
   const { data: dbSkills, isLoading } = useSkillsQuery()
 
   const skills = dbSkills || []
@@ -13,12 +16,20 @@ export default function Skills() {
   // Extract unique categories dynamically
   const categories = useMemo(() => {
     const unique = Array.from(new Set(skills.map((s) => s.category).filter(Boolean))) as string[]
-    return ["All", ...unique]
+    return [CORE_TAB, ...unique]
   }, [skills])
 
   const filteredSkills = useMemo(() => {
-    return skills.filter((s) => activeCategory === "All" || s.category === activeCategory)
-  }, [skills, activeCategory])
+    if (activeCategory !== CORE_TAB) return skills.filter((s) => s.category === activeCategory)
+
+    // Tabs are hidden when there is only one category, so show everything.
+    if (categories.length <= 2) return skills
+
+    // Core = the first few of each category, so admin display order decides what shows.
+    return categories
+      .slice(1)
+      .flatMap((cat) => skills.filter((s) => s.category === cat).slice(0, CORE_PER_CATEGORY))
+  }, [skills, categories, activeCategory])
 
   return (
     <section className="py-20 sm:py-28 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative overflow-x-clip">
@@ -74,20 +85,21 @@ export default function Skills() {
         </div>
       )}
 
-      {/* Transparent Skills Grid with smaller, refined icons */}
+      {/* Labelled skills grid */}
       {isLoading ? (
-        <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10 gap-3 sm:gap-4">
-          {Array.from({ length: 18 }).map((_, index) => (
+        <div className="grid grid-cols-3 sm:grid-cols-5 gap-3 sm:gap-4">
+          {Array.from({ length: 15 }).map((_, index) => (
             <div
               key={index}
-              className="flex items-center justify-center p-2 bg-transparent border-0"
+              className="flex flex-col items-center gap-3 py-4"
             >
-              <Skeleton className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/10" />
+              <Skeleton className="w-9 h-9 rounded-xl bg-white/10" />
+              <Skeleton className="w-14 h-3 bg-white/10" />
             </div>
           ))}
         </div>
       ) : (
-        <motion.div layout className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10 gap-3 sm:gap-4">
+        <motion.div layout className="grid grid-cols-3 sm:grid-cols-5 gap-3 sm:gap-4">
           <AnimatePresence>
             {filteredSkills.map((skill, index) => (
               <motion.div
@@ -97,12 +109,12 @@ export default function Skills() {
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.85 }}
                 transition={{ duration: 0.2, delay: index * 0.01 }}
-                title={skill.name}
-                className="flex items-center justify-center p-2 bg-transparent hover:bg-transparent transition-all duration-200 group hover:-translate-y-1 cursor-pointer border-0"
+                className="flex flex-col items-center gap-3 py-4 text-center"
               >
-                <div className="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center transition-transform duration-200 group-hover:scale-110">
+                <div className="w-9 h-9 flex items-center justify-center" aria-hidden="true">
                   {renderSkillIcon(skill.icon_name, skill.name, 34)}
                 </div>
+                <span className="text-xs sm:text-sm text-zinc-300 leading-tight">{skill.name}</span>
               </motion.div>
             ))}
           </AnimatePresence>

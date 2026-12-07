@@ -12,10 +12,10 @@ const App = () => {
     <>
       <Header />
       <Home />
+      <Projects />
       <Services />
       <Skills />
       <About />
-      <Projects />
       <Collab />
       <Footer />
     </>

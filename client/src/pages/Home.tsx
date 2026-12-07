@@ -1,6 +1,5 @@
 import { motion } from "framer-motion"
-import { Github, Linkedin, Twitter, Instagram, Facebook, Globe, Mail, FileText } from "lucide-react"
-import { PersonalCardHeader } from "@/components/PersonalCardHeader"
+import { ArrowDown, Github, Linkedin, Twitter, Instagram, Facebook, Globe, Mail, FileText } from "lucide-react"
 import {
   Tooltip,
   TooltipContent,
@@ -10,7 +9,7 @@ import {
 import { SiTelegram, SiYoutube, SiDiscord, SiWhatsapp, SiMedium } from "react-icons/si"
 import type { SocialLink } from "@/types/ui"
 
-import { useProfileSettingsQuery, useContactLinksQuery, useFloatingCardsQuery } from "@/hooks/usePortfolioQueries"
+import { useProfileSettingsQuery, useContactLinksQuery } from "@/hooks/usePortfolioQueries"
 import { defaultProfileSettings } from "@/lib/api"
 
 const defaultSocialLinks: SocialLink[] = [
@@ -32,10 +31,8 @@ const defaultSocialLinks: SocialLink[] = [
 export default function Home() {
   const { data: profileData } = useProfileSettingsQuery()
   const { data: dbContactLinks } = useContactLinksQuery()
-  const { data: dbFloatingCards } = useFloatingCardsQuery()
 
   const profile = profileData || defaultProfileSettings
-  const floatingCards = dbFloatingCards || []
 
   const socialLinks = dbContactLinks && dbContactLinks.length > 0
     ? dbContactLinks.map((link) => ({
@@ -48,7 +45,7 @@ export default function Home() {
   const fullName = profile.full_name || "Samuel Tale"
   const titleText = profile.hero_title || "Full Stack Web & Mobile Developer"
   const bioText = profile.hero_description || "Turning ideas into sleek, fast, and responsive websites for web and mobile."
-  const cvUrl = profile.resume_url || "#"
+  const cvUrl = profile.resume_url
   const avatarUrl = profile.avatar_url
 
   const nameParts = fullName.split(" ")
@@ -121,22 +118,33 @@ export default function Home() {
             </motion.div>
           ) : null}
 
-          {/* Apple-Style High-Contrast Action Pill */}
+          {/* Primary actions */}
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.45 }}
-            className="mb-8"
+            className="mb-8 flex flex-wrap items-center justify-center gap-3"
           >
             <a
-              href={cvUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full text-xs font-semibold uppercase tracking-wider text-zinc-950 bg-white hover:bg-zinc-200 transition-all cursor-pointer shadow-xl shadow-white/10 hover:scale-[1.02] active:scale-[0.98]"
+              href="#work"
+              className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full text-xs font-semibold uppercase tracking-wider text-zinc-950 bg-white hover:bg-zinc-200 transition-all shadow-xl shadow-white/10 hover:scale-[1.02] active:scale-[0.98]"
             >
-              <FileText className="w-4 h-4 text-zinc-950" />
-              <span>See My CV</span>
+              <span>View My Work</span>
+              <ArrowDown className="w-4 h-4" />
             </a>
+            {cvUrl && (
+              <a
+                href={cvUrl}
+                target="_blank"
+                rel="noreferrer"
+                // Browsers refuse to open data: URLs in a tab, but do allow downloading them.
+                download={cvUrl.startsWith("data:") ? `${fullName.replace(/\s+/g, "-")}-CV` : undefined}
+                className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full text-xs font-semibold uppercase tracking-wider text-white bg-white/[0.06] hover:bg-white/[0.12] ring-1 ring-white/15 transition-all hover:scale-[1.02] active:scale-[0.98]"
+              >
+                <FileText className="w-4 h-4" />
+                <span>See My CV</span>
+              </a>
+            )}
           </motion.div>
 
           {/* Apple Frosted Glass Social Icons */}
@@ -196,15 +204,6 @@ export default function Home() {
           </motion.div>
         </motion.div>
       </div>
-
-      {floatingCards.map((card, idx) => (
-        <PersonalCardHeader
-          key={card.id || idx}
-          name={card.name}
-          title={card.title}
-          position={card.position || "top-1/2 left-1/2"}
-        />
-      ))}
     </>
   )
 }

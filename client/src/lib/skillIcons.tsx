@@ -86,7 +86,7 @@ export const SKILL_ICON_SUGGESTIONS: IconPreset[] = [
   { icon_name: "SiLaravel", label: "Laravel", color: "text-[#FF2D20]" },
   { icon_name: "SiGit", label: "Git", color: "text-[#F05032]" },
   { icon_name: "SiGithub", label: "GitHub", color: "text-white" },
-  { icon_name: "SiPrisma", label: "Prisma", color: "text-[#2D3748]" },
+  { icon_name: "SiPrisma", label: "Prisma", color: "text-[#A3BFFA]" },
   { icon_name: "SiRedux", label: "Redux", color: "text-[#764ABC]" },
   { icon_name: "SiVite", label: "Vite", color: "text-[#646CFF]" },
   { icon_name: "SiRust", label: "Rust", color: "text-[#DEA584]" },
@@ -95,10 +95,10 @@ export const SKILL_ICON_SUGGESTIONS: IconPreset[] = [
   { icon_name: "SiOpenjdk", label: "Java", color: "text-[#007396]" },
   { icon_name: "SiKotlin", label: "Kotlin", color: "text-[#7F52FF]" },
   { icon_name: "SiSwift", label: "Swift", color: "text-[#F05138]" },
-  { icon_name: "SiFlutter", label: "Flutter", color: "text-[#02569B]" },
+  { icon_name: "SiFlutter", label: "Flutter", color: "text-[#47C5FB]" },
   { icon_name: "SiGraphql", label: "GraphQL", color: "text-[#E10098]" },
   { icon_name: "SiRedis", label: "Redis", color: "text-[#DC382D]" },
-  { icon_name: "SiMysql", label: "MySQL", color: "text-[#4479A1]" },
+  { icon_name: "SiMysql", label: "MySQL", color: "text-[#6FA8D6]" },
   { icon_name: "SiKubernetes", label: "Kubernetes", color: "text-[#326CE5]" },
   { icon_name: "SiAmazonwebservices", label: "AWS", color: "text-[#FF9900]" },
 ]
@@ -222,8 +222,8 @@ const createIconMap = (size: number, customClass?: string) => {
     postgres: <SiPostgresql size={size} className={c("text-[#4169E1]")} />,
 
     // Prisma
-    siprisma: <SiPrisma size={size} className={c("text-[#2D3748]")} />,
-    prisma: <SiPrisma size={size} className={c("text-[#2D3748]")} />,
+    siprisma: <SiPrisma size={size} className={c("text-[#A3BFFA]")} />,
+    prisma: <SiPrisma size={size} className={c("text-[#A3BFFA]")} />,
 
     // Supabase
     sisupabase: <SiSupabase size={size} className={c("text-[#3ECF8E]")} />,
@@ -285,8 +285,8 @@ const createIconMap = (size: number, customClass?: string) => {
     swift: <SiSwift size={size} className={c("text-[#F05138]")} />,
 
     // Flutter
-    siflutter: <SiFlutter size={size} className={c("text-[#02569B]")} />,
-    flutter: <SiFlutter size={size} className={c("text-[#02569B]")} />,
+    siflutter: <SiFlutter size={size} className={c("text-[#47C5FB]")} />,
+    flutter: <SiFlutter size={size} className={c("text-[#47C5FB]")} />,
 
     // Dart
     sidart: <SiDart size={size} className={c("text-[#0175C2]")} />,
@@ -301,8 +301,8 @@ const createIconMap = (size: number, customClass?: string) => {
     redis: <SiRedis size={size} className={c("text-[#DC382D]")} />,
 
     // MySQL
-    simysql: <SiMysql size={size} className={c("text-[#4479A1]")} />,
-    mysql: <SiMysql size={size} className={c("text-[#4479A1]")} />,
+    simysql: <SiMysql size={size} className={c("text-[#6FA8D6]")} />,
+    mysql: <SiMysql size={size} className={c("text-[#6FA8D6]")} />,
 
     // Kubernetes
     sikubernetes: <SiKubernetes size={size} className={c("text-[#326CE5]")} />,

@@ -1,5 +1,6 @@
 import { createBrowserRouter, RouterProvider } from "react-router-dom"
 import { createRoot } from "react-dom/client"
+import { MotionConfig } from "framer-motion"
 
 import "./index.css"
 import App from "./App.tsx"
@@ -69,7 +70,9 @@ const router = createBrowserRouter([
 
 createRoot(document.getElementById("root")!).render(
   <QueryClientProvider client={queryClient}>
-    <RouterProvider router={router} />
+    <MotionConfig reducedMotion="user">
+      <RouterProvider router={router} />
+    </MotionConfig>
     <Toaster position="top-center" closeButton={false} />
     <ReactQueryDevtools initialIsOpen={false} />
   </QueryClientProvider>

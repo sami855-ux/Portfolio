@@ -5,7 +5,6 @@ import {
   getJourney,
   getContactLinks,
   getAdminContactLinks,
-  getFloatingCards,
   getAdminFloatingCards,
   getProfileSettings,
   getServices,
@@ -82,15 +81,6 @@ export function useAdminContactLinksQuery() {
     queryKey: QUERY_KEYS.adminContactLinks,
     queryFn: getAdminContactLinks,
     staleTime: 1000 * 60 * 5,
-    gcTime: GC_TIME,
-  })
-}
-
-export function useFloatingCardsQuery() {
-  return useQuery<FloatingCard[]>({
-    queryKey: QUERY_KEYS.floatingCards,
-    queryFn: getFloatingCards,
-    staleTime: STALE_TIME,
     gcTime: GC_TIME,
   })
 }
