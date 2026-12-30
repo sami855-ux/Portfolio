@@ -1,5 +1,7 @@
 import { z } from "zod"
 
+import { SLUG_PATTERN } from "./utils/slug.js"
+
 const optionalText = z.string().trim().max(5000).optional()
 export const schemas = {
   projects: z.object({
@@ -11,6 +13,8 @@ export const schemas = {
     featured: z.boolean().optional(), features: z.array(z.string().trim().max(1000)).max(50).optional(),
     challenges: z.array(z.string().trim().max(1000)).max(50).optional(), solutions: z.array(z.string().trim().max(1000)).max(50).optional(),
     architecture: optionalText, results: optionalText,
+    slug: z.string().trim().max(80).refine((slug) => !slug || SLUG_PATTERN.test(slug), "Use only lowercase letters, numbers and hyphens in the link name").optional(),
+    is_published: z.boolean().optional(), display_order: z.number().int().optional(),
   }),
   skills: z.object({
     name: z.string().trim().min(1).max(100), category: z.enum(["Frontend", "Backend", "Database", "Mobile", "Tools"]),
@@ -37,6 +41,8 @@ export const schemas = {
     hero_description: z.string().trim().max(5000), about_bio: z.string().trim().max(10000),
     avatar_url: z.string().trim().optional(), resume_url: z.string().trim().optional(),
     email: z.string().email().max(320), phone: z.string().trim().max(50).optional(), location: z.string().trim().max(200).optional(),
+    site_title: z.string().trim().max(120).optional(), site_description: z.string().trim().max(300).optional(),
+    share_image: z.string().trim().max(1000).optional(),
   }),
   services: z.object({
     title: z.string().trim().min(1).max(160),

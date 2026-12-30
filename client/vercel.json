@@ -4,9 +4,24 @@
     {
       "src": "package.json",
       "use": "@vercel/static-build"
+    },
+    {
+      "src": "api/share.ts",
+      "use": "@vercel/node"
     }
   ],
   "routes": [
+    {
+      "src": "^/(?:contact|projects(?:/[^/]+)?)?/?$",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(?:TelegramBot|LinkedInBot|facebookexternalhit|Facebot|Twitterbot|Slackbot|Discordbot|Pinterestbot|redditbot|SkypeUriPreview|WhatsApp/).*"
+        }
+      ],
+      "dest": "/api/share.ts"
+    },
     {
       "handle": "filesystem"
     },

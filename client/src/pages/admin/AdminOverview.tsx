@@ -7,7 +7,7 @@ import {
   useAdminContactLinksQuery,
   useMessagesQuery,
   useProfileSettingsQuery,
-  useProjectsQuery,
+  useAdminProjectsQuery,
   useSkillsQuery,
 } from "@/hooks/usePortfolioQueries"
 import { getProjectImages } from "@/lib/projectImages"
@@ -18,7 +18,7 @@ const formatDate = (value?: string) =>
 const viewAll = "inline-flex items-center gap-1 text-[13px] text-muted-foreground transition-colors hover:text-foreground"
 
 export default function AdminOverview() {
-  const { data: projects = [], isLoading: projectsLoading } = useProjectsQuery()
+  const { data: projects = [], isLoading: projectsLoading } = useAdminProjectsQuery()
   const { data: skills = [] } = useSkillsQuery()
   const { data: links = [] } = useAdminContactLinksQuery()
   const { data: profile } = useProfileSettingsQuery()
@@ -27,11 +27,12 @@ export default function AdminOverview() {
   if (projectsLoading || messagesLoading) return <PageLoader />
 
   const unread = messages.filter((message) => !message.is_read).length
+  const drafts = projects.filter((project) => project.is_published === false).length
   const stats = [
     {
       label: "Projects",
       value: projects.length,
-      detail: `${projects.filter((project) => project.featured).length} featured`,
+      detail: `${projects.filter((project) => project.featured).length} featured, ${drafts} ${drafts === 1 ? "draft" : "drafts"}`,
       path: "/admin/projects",
     },
     { label: "Messages", value: messages.length, detail: `${unread} unread`, path: "/admin/messages" },
@@ -115,7 +116,7 @@ export default function AdminOverview() {
 
         <Panel
           stacked
-          title="Latest projects"
+          title="Projects"
           className="border-t-0 pt-0 lg:col-span-2"
           actions={
             <Link to="/admin/projects" className={viewAll}>

@@ -3,6 +3,7 @@ import { ExternalLink, FileText, Loader2, Trash2, Upload, UserRound } from "luci
 import { toast } from "sonner"
 
 import { Field, IconButton, PageHeader, PageLoader, Panel, SaveButton } from "@/components/admin/kit"
+import { SharePreview } from "@/components/admin/SharePreview"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
@@ -11,7 +12,9 @@ import { errorMessage } from "@/lib/adminRecords"
 import { uploadCV, uploadImage } from "@/lib/api"
 import type { ProfileSettings } from "@/types/api"
 
-type UploadKind = "avatar" | "cv"
+type UploadKind = "avatar" | "cv" | "share"
+
+const UPLOAD_FIELD = { avatar: "avatar_url", cv: "resume_url", share: "share_image" } as const
 
 export default function AdminProfile() {
   const { data: saved } = useProfileSettingsQuery()
@@ -20,11 +23,13 @@ export default function AdminProfile() {
   const [uploading, setUploading] = useState<UploadKind | null>(null)
   const avatarInput = useRef<HTMLInputElement>(null)
   const cvInput = useRef<HTMLInputElement>(null)
+  const shareInput = useRef<HTMLInputElement>(null)
 
   if (!saved) return <PageLoader />
 
   const profile: ProfileSettings = { ...saved, ...edits }
   const dirty = (Object.keys(edits) as (keyof ProfileSettings)[]).some((key) => (edits[key] ?? "") !== (saved[key] ?? ""))
+  const defaultShareTitle = `${profile.full_name} | ${profile.hero_title}`
   const update = (changes: Partial<ProfileSettings>) => setEdits((current) => ({ ...current, ...changes }))
 
   const upload = async (kind: UploadKind, event: React.ChangeEvent<HTMLInputElement>) => {
@@ -34,16 +39,16 @@ export default function AdminProfile() {
 
     setUploading(kind)
     const result =
-      kind === "avatar"
-        ? await uploadImage(file, "portfolio-images", "avatars")
-        : await uploadCV(file, "portfolio/documents")
+      kind === "cv"
+        ? await uploadCV(file, "portfolio/documents")
+        : await uploadImage(file, "portfolio-images", kind === "avatar" ? "avatars" : "share")
     setUploading(null)
 
     if (!result.success || !result.url) {
       toast.error(result.error || "Upload failed")
       return
     }
-    update(kind === "avatar" ? { avatar_url: result.url } : { resume_url: result.url })
+    update({ [UPLOAD_FIELD[kind]]: result.url })
     toast.success("Uploaded. Save to publish it.")
   }
 
@@ -184,6 +189,59 @@ export default function AdminProfile() {
         <Field label="Location">
           <Input value={profile.location ?? ""} onChange={(event) => update({ location: event.target.value })} />
         </Field>
+      </Panel>
+
+      <Panel
+        title="Link preview"
+        description="What people see when you share your site on LinkedIn or Telegram. Project links use the project's own title and cover photo."
+      >
+        <Field label="Title">
+          <Input
+            value={profile.site_title ?? ""}
+            maxLength={120}
+            onChange={(event) => update({ site_title: event.target.value })}
+            placeholder={defaultShareTitle}
+          />
+        </Field>
+        <Field label="Description">
+          <Textarea
+            rows={2}
+            value={profile.site_description ?? ""}
+            maxLength={300}
+            onChange={(event) => update({ site_description: event.target.value })}
+            placeholder={profile.hero_description}
+          />
+        </Field>
+        <Field label="Image" group hint="1200 by 630 pixels works best. Without one, your profile photo is used.">
+          <div className="flex items-center gap-1">
+            <input
+              ref={shareInput}
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/avif"
+              onChange={(event) => upload("share", event)}
+              className="hidden"
+              aria-label="Upload link preview image"
+            />
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={uploading === "share"}
+              onClick={() => shareInput.current?.click()}
+              className="cursor-pointer"
+            >
+              {uploading === "share" ? <Loader2 className="animate-spin" /> : <Upload />} Upload image
+            </Button>
+            {profile.share_image && (
+              <IconButton label="Remove image" icon={Trash2} danger onClick={() => update({ share_image: "" })} />
+            )}
+          </div>
+        </Field>
+        <SharePreview
+          title={profile.site_title?.trim() || defaultShareTitle}
+          description={profile.site_description?.trim() || profile.hero_description}
+          image={profile.share_image || profile.avatar_url}
+        />
       </Panel>
     </form>
   )

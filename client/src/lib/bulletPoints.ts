@@ -15,5 +15,8 @@ export function parseBulletPoints(text: string): string[] {
     .filter(Boolean)
 }
 
+export const cleanBullets = (items: string[] = []) =>
+  items.map((item) => item.replace(BULLET_PREFIX, "").trim()).filter(Boolean)
+
 export const looksLikeList = (text: string) =>
   text.trim().includes("\n") || BULLET_PREFIX.test(text.trim())

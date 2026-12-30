@@ -7,6 +7,8 @@ import type {
   FloatingCard,
   Service,
   Message,
+  AlertResult,
+  AlertStatus,
 } from "@/types/api"
 
 const API_URL = (import.meta.env.VITE_API_URL || "/api").replace(/\/$/, "")
@@ -16,7 +18,12 @@ export const isApiConfigured = Boolean(API_URL)
 type ApiError = { message: string }
 type ApiResult<T = unknown> = { data: T | null; error: ApiError | null; count?: number }
 
-async function request<T>(path: string, init: RequestInit = {}, authenticated = false): Promise<T> {
+interface Payload<T> {
+  data: T
+  empty?: boolean
+}
+
+async function requestPayload<T>(path: string, init: RequestInit = {}, authenticated = false): Promise<Payload<T>> {
   const headers = new Headers(init.headers)
   if (!(init.body instanceof FormData)) headers.set("Content-Type", "application/json")
   if (authenticated) {
@@ -27,8 +34,11 @@ async function request<T>(path: string, init: RequestInit = {}, authenticated = 
   const response = await fetch(`${API_URL}${path}`, { ...init, headers, cache })
   const payload = response.status === 204 ? null : await response.json().catch(() => null)
   if (!response.ok) throw new Error(payload?.error?.message || `Request failed (${response.status})`)
-  return payload?.data as T
+  return { ...payload, data: payload?.data as T }
 }
+
+const request = async <T>(path: string, init?: RequestInit, authenticated?: boolean): Promise<T> =>
+  (await requestPayload<T>(path, init, authenticated)).data
 
 class ResourceQuery<T = any> implements PromiseLike<ApiResult<T>> {
   private readonly resource: string
@@ -90,6 +100,8 @@ function authHeaders(): Record<string, string> {
 }
 
 export const apiClient = {
+  saveProjectOrder: (ids: string[]) =>
+    request("/admin/projects/order", { method: "PUT", body: JSON.stringify({ ids }) }, true),
   from: <T = any>(resource: string) => new ResourceQuery<T>(resource),
   auth: {
     async signInWithPassword(credentials: { email: string; password: string }) {
@@ -313,33 +325,6 @@ export const defaultProfileSettings: ProfileSettings = {
   avatar_url: "https://res.cloudinary.com/dxxovha85/image/upload/v1789989345/portfolio/avatars/mjywjpe5wqqxialzbgi3.jpg",
 }
 
-export const defaultFloatingCards: FloatingCard[] = [
-  {
-    id: "1",
-    name: "samitale86@gmail.com",
-    title: "+251 978109304",
-    position: "top-2/3 -right-5",
-    is_active: true,
-    display_order: 1,
-  },
-  {
-    id: "2",
-    name: "Big Tech lover",
-    title: "Programmer",
-    position: "top-1/6 -right-5",
-    is_active: true,
-    display_order: 2,
-  },
-  {
-    id: "3",
-    name: "Samuel 'The Bug Whisperer' Tale",
-    title: "Chief Coffee Consumer",
-    position: "top-[25%] left-[20%]",
-    is_active: true,
-    display_order: 3,
-  },
-]
-
 export const defaultServices: Service[] = [
   {
     id: "1",
@@ -406,11 +391,16 @@ export async function getMessages(): Promise<Message[]> {
 
 export async function getProjects(): Promise<Project[]> {
   try {
-    const data = await request<Project[]>("/public/projects")
-    return data?.length ? data : defaultProjects
+    const { data, empty } = await requestPayload<Project[]>("/public/projects")
+    return empty ? defaultProjects : data
   } catch {
     return defaultProjects
   }
+}
+
+export async function getAdminProjects(): Promise<Project[]> {
+  const { data } = await apiClient.from<Project[]>("projects").select("*")
+  return data?.length ? data : getProjects()
 }
 
 export async function getSkills(): Promise<Skill[]> {
@@ -454,24 +444,21 @@ export async function getAdminContactLinks(): Promise<ContactLink[]> {
 
 export async function getFloatingCards(): Promise<FloatingCard[]> {
   try {
-    const data = await request<FloatingCard[]>("/public/floating-cards")
-    return data?.length ? data : defaultFloatingCards
+    return await request<FloatingCard[]>("/public/floating-cards")
   } catch {
-    return defaultFloatingCards
+    return []
   }
 }
 
 export async function getAdminFloatingCards(): Promise<FloatingCard[]> {
-  try {
-    const res = await apiClient.from<FloatingCard[]>("floating_cards").select("*")
-    if (res.data && Array.isArray(res.data) && res.data.length > 0) {
-      return res.data
-    }
-    return await getFloatingCards()
-  } catch {
-    return await getFloatingCards()
-  }
+  const { data, error } = await apiClient.from<FloatingCard[]>("floating_cards").select("*")
+  if (error) throw new Error(error.message)
+  return data ?? []
 }
+
+export const getAlertStatus = () => request<AlertStatus>("/admin/alerts", {}, true)
+
+export const sendTestAlert = () => request<AlertResult[]>("/admin/alerts/test", { method: "POST" }, true)
 
 export async function getProfileSettings(): Promise<ProfileSettings> {
   try {
@@ -495,6 +482,9 @@ export async function updateProfileSettings(
       location: profile.location || "",
       avatar_url: profile.avatar_url || "",
       resume_url: profile.resume_url || "",
+      site_title: profile.site_title || "",
+      site_description: profile.site_description || "",
+      share_image: profile.share_image || "",
     }
 
     const { data: existing } = await apiClient
@@ -554,10 +544,9 @@ export async function submitContactMessage(msg: {
   email: string
   subject?: string
   message: string
-}): Promise<{ success: boolean; error?: string }> {
+}): Promise<{ success: boolean; emailed?: boolean; error?: string }> {
   try {
-    await request("/public/messages", { method: "POST", body: JSON.stringify(msg) })
-    return { success: true }
+    return await request("/public/messages", { method: "POST", body: JSON.stringify(msg) })
   } catch (err: unknown) {
     return { success: false, error: err instanceof Error ? err.message : "Failed to send message" }
   }

@@ -9,7 +9,9 @@ import {
 import { SiTelegram, SiYoutube, SiDiscord, SiWhatsapp, SiMedium } from "react-icons/si"
 import type { SocialLink } from "@/types/ui"
 
-import { useProfileSettingsQuery, useContactLinksQuery } from "@/hooks/usePortfolioQueries"
+import { CardRow, CardsAroundPhoto } from "@/components/FloatingCards"
+import { usePageTitle } from "@/hooks/usePageTitle"
+import { useProfileSettingsQuery, useContactLinksQuery, useFloatingCardsQuery } from "@/hooks/usePortfolioQueries"
 import { defaultProfileSettings } from "@/lib/api"
 
 const defaultSocialLinks: SocialLink[] = [
@@ -31,6 +33,8 @@ const defaultSocialLinks: SocialLink[] = [
 export default function Home() {
   const { data: profileData } = useProfileSettingsQuery()
   const { data: dbContactLinks } = useContactLinksQuery()
+  const { data: floatingCards = [] } = useFloatingCardsQuery()
+  usePageTitle()
 
   const profile = profileData || defaultProfileSettings
 
@@ -102,6 +106,7 @@ export default function Home() {
               transition={{ delay: 0.35, duration: 0.7 }}
               className="relative mb-8 flex items-center justify-center group"
             >
+              <CardsAroundPhoto cards={floatingCards} />
               <div className="relative w-48 h-48 sm:w-56 sm:h-56 md:w-64 md:h-64 rounded-full p-1.5 bg-white/[0.04] backdrop-blur-2xl shadow-[0_12px_40px_rgba(0,0,0,0.5)]">
                 <img
                   src={avatarUrl}
@@ -117,6 +122,7 @@ export default function Home() {
               </div>
             </motion.div>
           ) : null}
+          <CardRow cards={floatingCards} className={avatarUrl ? "lg:hidden" : undefined} />
 
           {/* Primary actions */}
           <motion.div

@@ -3,6 +3,7 @@ import { fileURLToPath } from "url"
 import dotenv from "dotenv"
 import bcrypt from "bcryptjs"
 import { PrismaClient } from "@prisma/client"
+import { slugify } from "../src/utils/slug.js"
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 dotenv.config({ path: path.resolve(__dirname, "../.env") })
@@ -193,8 +194,8 @@ async function main() {
   }
 
   if ((await db.project.count()) === 0) {
-    for (const proj of initialProjects) {
-      await db.project.create({ data: proj })
+    for (const [index, proj] of initialProjects.entries()) {
+      await db.project.create({ data: { ...proj, slug: slugify(proj.title), displayOrder: index + 1 } })
     }
     console.log(`Seeded ${initialProjects.length} projects`)
   }

@@ -1,5 +1,6 @@
 export interface Project {
   id?: string
+  slug?: string | null
   title: string
   description: string
   tags: string[]
@@ -9,6 +10,8 @@ export interface Project {
   images?: string[]
   image_position?: string
   featured?: boolean
+  is_published?: boolean
+  display_order?: number
   category?: string
   features?: string[]
   challenges?: string[]
@@ -72,6 +75,9 @@ export interface ProfileSettings {
   phone?: string
   location?: string
   avatar_url?: string
+  site_title?: string
+  site_description?: string
+  share_image?: string
   created_at?: string
 }
 
@@ -83,6 +89,19 @@ export interface FloatingCard {
   is_active?: boolean
   display_order?: number
   created_at?: string
+}
+
+export type AlertChannel = "telegram" | "email"
+
+export interface AlertStatus {
+  channels: { channel: AlertChannel; missing: string[] }[]
+  found_chat?: { id: string; name: string }
+}
+
+export interface AlertResult {
+  channel: AlertChannel
+  ok: boolean
+  error?: string
 }
 
 export interface Service {

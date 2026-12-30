@@ -84,11 +84,40 @@ Authenticated management:
 
 - `GET|POST /api/admin/:resource`
 - `PATCH|DELETE /api/admin/:resource/:id`
+- `PUT /api/admin/projects/order` with `{ "ids": [...] }`
+- `GET /api/admin/alerts` and `POST /api/admin/alerts/test`
 - `POST /api/uploads/image`
 
 Allowed resources are strictly limited to the portfolio tables. Request bodies
 are validated with Zod, passwords are hashed with bcrypt, and uploads accept
 only JPEG, PNG, WebP, or AVIF images up to 8 MB.
+
+## Projects
+
+Draft projects are only visible in the admin. Published projects appear on
+`/projects` in the order set in the admin, and each one has its own page at
+`/projects/<link-name>`. The home page shows the first six featured projects.
+
+## Message alerts
+
+The API can tell you about each contact form message through Telegram, email or
+both. Set these on the server and use **Messages > Alerts** in the admin to send
+a test:
+
+| Channel  | Variables                                  |
+| -------- | ------------------------------------------ |
+| Telegram | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`   |
+| Email    | `RESEND_API_KEY`, `ALERT_EMAIL`            |
+
+`ALERT_FROM` is optional and needs a domain verified in Resend. When the server
+does not send an email, the contact form uses EmailJS instead.
+
+## Link previews
+
+LinkedIn, Telegram and similar services do not run JavaScript, so
+`client/vercel.json` sends their crawlers to `client/api/share.ts`, which returns
+the title, description and image for the page. Everyone else gets the static
+site. The function reads `VITE_API_URL`, so it must be a full URL on Vercel.
 
 ## Verification
 
