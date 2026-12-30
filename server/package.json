@@ -9,6 +9,7 @@
     "build": "npm run db:generate && tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
+    "vercel-build": "prisma generate",
     "db:local": "tsx scripts/pg-server.ts",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate deploy",
