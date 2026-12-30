@@ -1,19 +1,22 @@
 import { useEffect, useRef, useState } from "react"
 import { useNavigate, useParams, useSearchParams } from "react-router-dom"
 import { useQueryClient } from "@tanstack/react-query"
-import { ArrowRight, X } from "lucide-react"
+import { ArrowRight, Eye, X } from "lucide-react"
 import { toast } from "sonner"
 
-import { Field, NativeSelect, PageLoader, Panel, SaveButton, SwitchRow } from "@/components/admin/kit"
+import { CopyLink } from "@/components/admin/CopyLink"
+import { Field, NativeSelect, PageLoader, Panel, SaveButton, StatusDot, SwitchRow } from "@/components/admin/kit"
 import { BulletListEditor } from "@/components/admin/project/BulletListEditor"
 import { CoverPosition } from "@/components/admin/project/CoverPosition"
 import { PhotoOrganizer } from "@/components/admin/project/PhotoOrganizer"
+import { ProjectPreview } from "@/components/admin/project/ProjectPreview"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
-import { QUERY_KEYS, useProjectsQuery } from "@/hooks/usePortfolioQueries"
+import { QUERY_KEYS, useAdminProjectsQuery } from "@/hooks/usePortfolioQueries"
 import { errorMessage, saveRecord } from "@/lib/adminRecords"
 import { CENTER_POSITION, clearBrowserImages, getProjectImages } from "@/lib/projectImages"
+import { HOME_PROJECT_LIMIT, projectUrl, slugify } from "@/lib/projects"
 import { cn } from "@/lib/utils"
 import type { Project } from "@/types/api"
 
@@ -50,6 +53,7 @@ const TABS = [
 type TabId = (typeof TABS)[number]["id"]
 
 const EMPTY_PROJECT: Project = {
+  slug: "",
   title: "",
   description: "",
   tags: [],
@@ -80,6 +84,7 @@ const toDraft = (project: Project): Project => {
   return {
     ...EMPTY_PROJECT,
     ...project,
+    slug: project.slug ?? "",
     images,
     image: images[0] ?? "",
     image_position: project.image_position || CENTER_POSITION,
@@ -90,7 +95,8 @@ const toDraft = (project: Project): Project => {
   }
 }
 
-const toPayload = (draft: Project): Partial<Project> => ({
+const toPayload = (draft: Project) => ({
+  slug: slugify(draft.slug ?? ""),
   title: draft.title.trim(),
   description: draft.description.trim(),
   category: draft.category,
@@ -113,7 +119,7 @@ const isSame = (a: Project, b: Project) => JSON.stringify(toPayload(a)) === JSON
 export default function AdminProjectForm() {
   const { id } = useParams<{ id?: string }>()
   const navigate = useNavigate()
-  const { data: projects } = useProjectsQuery()
+  const { data: projects } = useAdminProjectsQuery()
   const source = id ? projects?.find((project) => project.id === id) : EMPTY_PROJECT
   const missing = Boolean(id && projects && !source)
 
@@ -134,12 +140,16 @@ function ProjectEditor({ source, projects }: { source: Project; projects: Projec
   const [initial] = useState(() => toDraft(source))
   const [draft, setDraft] = useState(initial)
   const [saving, setSaving] = useState(false)
+  const [previewing, setPreviewing] = useState(() => searchParams.has("preview"))
   const [tagInput, setTagInput] = useState("")
   const positions = useRef<Record<string, string>>({
     [initial.image ?? ""]: initial.image_position ?? CENTER_POSITION,
   })
 
   const isEditing = Boolean(source.id)
+  const published = isEditing && source.is_published !== false
+  const slug = slugify(draft.slug ?? "") || slugify(draft.title)
+  const slugChanged = published && Boolean(source.slug) && slugify(draft.slug ?? "") !== source.slug
   const dirty = !isSame(draft, initial)
   const images = draft.images ?? []
   const coverPosition = draft.image_position ?? CENTER_POSITION
@@ -193,8 +203,7 @@ function ProjectEditor({ source, projects }: { source: Project; projects: Projec
     setTagInput("")
   }
 
-  const save = async (event: React.FormEvent) => {
-    event.preventDefault()
+  const save = async (publish: boolean) => {
     if (!draft.title.trim() || !draft.description.trim()) {
       openTab("general")
       toast.error("Add a title and a description first")
@@ -203,15 +212,23 @@ function ProjectEditor({ source, projects }: { source: Project; projects: Projec
 
     setSaving(true)
     try {
-      const saved = await saveRecord<Project>("projects", source.id, toPayload(draft), projects)
+      const saved = await saveRecord<Project>(
+        "projects",
+        source.id,
+        { ...toPayload(draft), is_published: publish },
+        projects
+      )
       if (saved.id) clearBrowserImages(saved.id)
-      queryClient.setQueryData<Project[]>(QUERY_KEYS.projects, (current = []) =>
+      queryClient.setQueryData<Project[]>(QUERY_KEYS.adminProjects, (current = []) =>
         current.some((project) => project.id === saved.id)
           ? current.map((project) => (project.id === saved.id ? saved : project))
           : [saved, ...current]
       )
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.adminProjects })
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.projects })
-      toast.success(isEditing ? "Changes saved" : "Project published")
+      toast.success(
+        publish ? (published ? "Changes saved" : "Project published") : published ? "Moved to drafts" : "Draft saved"
+      )
       navigate("/admin/projects")
     } catch (error) {
       toast.error(errorMessage(error, "Could not save this project"))
@@ -221,13 +238,25 @@ function ProjectEditor({ source, projects }: { source: Project; projects: Projec
   }
 
   return (
-    <form onSubmit={save} noValidate className="space-y-8">
+    <form
+      onSubmit={(event) => {
+        event.preventDefault()
+        if (!saving && (!isEditing || dirty)) save(published)
+      }}
+      noValidate
+      className="space-y-8"
+    >
       <div className="sticky -top-6 z-20 -mx-4 -mt-6 border-b bg-background px-4 pt-5 sm:-mx-6 sm:px-6 lg:-top-8 lg:-mx-8 lg:-mt-8 lg:px-8 lg:pt-6">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <h1 className="min-w-0 truncate text-xl font-semibold tracking-tight">
-            {draft.title.trim() || (isEditing ? "Untitled project" : "New project")}
-          </h1>
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex min-w-0 items-center gap-3">
+            <h1 className="min-w-0 truncate text-xl font-semibold tracking-tight">
+              {draft.title.trim() || (isEditing ? "Untitled project" : "New project")}
+            </h1>
+            <span className="shrink-0">
+              <StatusDot active={published} label={published ? "Published" : "Draft"} />
+            </span>
+          </div>
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
             {dirty && (
               <span className="mr-auto inline-flex items-center gap-2 text-xs text-muted-foreground sm:mr-2">
                 <span className="size-1.5 rounded-full bg-amber-400" /> Unsaved changes
@@ -235,16 +264,48 @@ function ProjectEditor({ source, projects }: { source: Project; projects: Projec
             )}
             <Button
               type="button"
-              variant="outline"
+              variant="ghost"
               size="sm"
               onClick={() => navigate("/admin/projects")}
-              className="cursor-pointer"
+              className="hidden cursor-pointer sm:inline-flex"
             >
               Cancel
             </Button>
-            <SaveButton size="sm" saving={saving} disabled={isEditing && !dirty}>
-              {isEditing ? "Save changes" : "Publish project"}
-            </SaveButton>
+            <Button type="button" variant="outline" size="sm" onClick={() => setPreviewing(true)} className="cursor-pointer">
+              <Eye /> Preview
+            </Button>
+            {published ? (
+              <>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={saving}
+                  onClick={() => save(false)}
+                  className="cursor-pointer"
+                >
+                  Move to drafts
+                </Button>
+                <SaveButton size="sm" saving={saving} disabled={!dirty}>
+                  Save changes
+                </SaveButton>
+              </>
+            ) : (
+              <>
+                <Button
+                  type="submit"
+                  variant="outline"
+                  size="sm"
+                  disabled={saving || (isEditing && !dirty)}
+                  className="cursor-pointer"
+                >
+                  Save draft
+                </Button>
+                <SaveButton type="button" size="sm" saving={saving} onClick={() => save(true)}>
+                  Publish
+                </SaveButton>
+              </>
+            )}
           </div>
         </div>
 
@@ -302,11 +363,43 @@ function ProjectEditor({ source, projects }: { source: Project; projects: Projec
                 </Field>
                 <SwitchRow
                   label="Featured"
-                  description="Mark this as one of your best projects"
+                  description={`The first ${HOME_PROJECT_LIMIT} featured projects show on the home page`}
                   checked={Boolean(draft.featured)}
                   onCheckedChange={(featured) => update({ featured })}
                 />
               </div>
+            </Panel>
+
+            <Panel title="Project page" description="Every project has its own page you can link to.">
+              <Field
+                label="Link name"
+                group
+                hint={
+                  slugChanged
+                    ? "Links you already shared to this project will stop working."
+                    : "Leave it empty to use the title."
+                }
+              >
+                <div className="flex flex-col gap-2 sm:flex-row">
+                  <div className="flex min-w-0 flex-1 items-center rounded-md border border-input bg-input/30 pl-3">
+                    <span className="hidden shrink-0 text-sm text-muted-foreground sm:block">
+                      {window.location.host}/projects/
+                    </span>
+                    <span className="shrink-0 text-sm text-muted-foreground sm:hidden">/projects/</span>
+                    <input
+                      value={draft.slug ?? ""}
+                      aria-label="Link name"
+                      maxLength={60}
+                      autoCapitalize="none"
+                      spellCheck={false}
+                      onChange={(event) => update({ slug: event.target.value.toLowerCase().replace(/[^a-z0-9]+/g, "-") })}
+                      placeholder={slug || "project-name"}
+                      className="h-9 w-full min-w-0 pr-3 text-sm outline-none placeholder:text-muted-foreground/60"
+                    />
+                  </div>
+                  {published && <CopyLink url={projectUrl(source)} label="Copy link to this project" />}
+                </div>
+              </Field>
             </Panel>
 
             <Panel title="Links" bodyClassName="grid gap-5 space-y-0 sm:grid-cols-2">
@@ -453,6 +546,14 @@ function ProjectEditor({ source, projects }: { source: Project; projects: Projec
         )}
 
       </div>
+
+      {previewing && (
+        <ProjectPreview
+          project={{ ...source, ...toPayload(draft) }}
+          note={published && !dirty ? "This is what visitors see." : "Only you can see this version."}
+          onClose={() => setPreviewing(false)}
+        />
+      )}
 
       {nextTab && (
         <div className="flex justify-end">

@@ -28,6 +28,11 @@ const schema = z.object({
   GOOGLE_CLIENT_SECRET: z.string().default(""),
   GITHUB_CLIENT_ID: z.string().default(""),
   GITHUB_CLIENT_SECRET: z.string().default(""),
+  TELEGRAM_BOT_TOKEN: z.string().trim().default(""),
+  TELEGRAM_CHAT_ID: z.string().trim().default(""),
+  RESEND_API_KEY: z.string().trim().default(""),
+  ALERT_EMAIL: z.string().trim().default(""),
+  ALERT_FROM: z.string().trim().default("Portfolio <onboarding@resend.dev>"),
 }).superRefine((env, ctx) => {
   for (const [idKey, secretKey] of [["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"], ["GITHUB_CLIENT_ID", "GITHUB_CLIENT_SECRET"]] as const) {
     if (Boolean(env[idKey]) !== Boolean(env[secretKey])) {

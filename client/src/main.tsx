@@ -6,6 +6,7 @@ import "./index.css"
 import App from "./App.tsx"
 import Contact from "./pages/Contact.tsx"
 import { MainProjects } from "./pages/MainProjects.tsx"
+import ProjectPage from "./pages/ProjectPage.tsx"
 import AdminLogin from "./pages/admin/AdminLogin.tsx"
 import AdminResetPassword from "./pages/admin/AdminResetPassword.tsx"
 import { ProtectedAdminRoute } from "./components/admin/ProtectedAdminRoute.tsx"
@@ -36,6 +37,10 @@ const router = createBrowserRouter([
   {
     path: "/projects",
     element: <MainProjects />,
+  },
+  {
+    path: "/projects/:slug",
+    element: <ProjectPage />,
   },
   {
     path: "/admin/login",

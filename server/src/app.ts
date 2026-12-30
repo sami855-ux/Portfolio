@@ -11,6 +11,7 @@ import { uploadRouter } from "./routes/uploads.js"
 import { healthRouter } from "./routes/health.js"
 import { requestLogger } from "./middleware/requestLogger.js"
 import { logger } from "./utils/logger.js"
+import { SlugTakenError } from "./services/projects.js"
 
 import { isOriginAllowed } from "./utils/cors.js"
 
@@ -58,6 +59,8 @@ app.use("/api/uploads", uploadRouter)
 app.use((_, res) => res.status(404).json({ error: { message: "Route not found" } }))
 
 app.use((error: any, req: express.Request, res: express.Response, _next: express.NextFunction) => {
+  if (error instanceof SlugTakenError) return res.status(409).json({ error: { message: error.message } })
+
   logger.error("Unhandled express error", error, {
     method: req.method,
     url: req.originalUrl,

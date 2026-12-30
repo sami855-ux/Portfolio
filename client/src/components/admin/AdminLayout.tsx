@@ -32,7 +32,7 @@ import {
   useJourneyQuery,
   useMessagesQuery,
   useProfileSettingsQuery,
-  useProjectsQuery,
+  useAdminProjectsQuery,
   useSkillsQuery,
 } from "@/hooks/usePortfolioQueries"
 
@@ -57,7 +57,7 @@ const initialsOf = (name?: string) =>
     .join("")
 
 function useNavGroups(): NavGroup[] {
-  const { data: projects } = useProjectsQuery()
+  const { data: projects } = useAdminProjectsQuery()
   const { data: skills } = useSkillsQuery()
   const { data: journey } = useJourneyQuery()
   const { data: services } = useAdminServicesQuery()

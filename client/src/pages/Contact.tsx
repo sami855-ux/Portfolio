@@ -1,4 +1,5 @@
 import emailjs from "emailjs-com"
+import { usePageTitle } from "@/hooks/usePageTitle"
 import { motion } from "framer-motion"
 import { Mail, Phone, MapPin, Send, CheckCircle, ArrowUpRight, Copy, Check } from "lucide-react"
 import { useState, useEffect } from "react"
@@ -72,6 +73,7 @@ export default function Contact() {
   const [isLoading, setIsLoading] = useState(false)
   const [copiedKey, setCopiedKey] = useState<string | null>(null)
 
+  usePageTitle("Contact")
   const submitMutation = useSubmitContactMessageMutation()
   const { data: dbContactLinks } = useContactLinksQuery()
   const { data: profileSettings } = useProfileSettingsQuery()
@@ -103,46 +105,26 @@ export default function Contact() {
 
   const sendEmail = async (e: FormEvent) => {
     e.preventDefault()
-    setIsLoading(true)
-    const toastId = toast.loading("Sending your message...")
     const formEl = e.target as HTMLFormElement
+    const toastId = toast.loading("Sending your message...")
+    setIsLoading(true)
 
-    submitMutation.mutate(formData, {
-      onSuccess: () => {
-        emailjs
-          .sendForm(
-            "service_8oby0sa",
-            "template_jrk5rq9",
-            formEl,
-            "Ddw-YUU_qHVSVYCjv",
-          )
-          .then(
-            (result) => {
-              console.log("Email sent!", result.text)
-              setIsSubmitted(true)
-              setIsLoading(false)
-              toast.success("Message sent successfully! I will get back to you soon.", { id: toastId })
-              setFormData({
-                name: "",
-                email: "",
-                subject: "",
-                message: "",
-              })
-            },
-            (error) => {
-              console.error("Failed to send email", error.text)
-              setIsSubmitted(true)
-              setIsLoading(false)
-              toast.success("Message recorded successfully!", { id: toastId })
-            },
-          )
-      },
-      onError: (err: any) => {
-        console.error("Submit error:", err)
-        toast.error("Failed to send message: " + (err?.message || "Please try again."), { id: toastId })
-        setIsLoading(false)
-      },
-    })
+    const result = await submitMutation.mutateAsync(formData)
+    const emailed =
+      result.emailed ||
+      (await emailjs.sendForm("service_8oby0sa", "template_jrk5rq9", formEl, "Ddw-YUU_qHVSVYCjv").then(
+        () => true,
+        () => false,
+      ))
+    setIsLoading(false)
+
+    if (!result.success && !emailed) {
+      toast.error(`Failed to send message: ${result.error || "Please try again."}`, { id: toastId })
+      return
+    }
+    toast.success("Message sent successfully! I will get back to you soon.", { id: toastId })
+    setIsSubmitted(true)
+    setFormData({ name: "", email: "", subject: "", message: "" })
   }
 
   useEffect(() => {

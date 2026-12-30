@@ -1,11 +1,14 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import {
   getProjects,
+  getAdminProjects,
   getSkills,
   getJourney,
   getContactLinks,
   getAdminContactLinks,
+  getFloatingCards,
   getAdminFloatingCards,
+  getAlertStatus,
   getProfileSettings,
   getServices,
   getAdminServices,
@@ -13,11 +16,13 @@ import {
   updateProfileSettings,
   submitContactMessage,
 } from "@/lib/api"
-import type { Project, Skill, JourneyItem, ContactLink, FloatingCard, ProfileSettings, Service, Message } from "@/types/api"
+import type { Project, Skill, JourneyItem, ContactLink, FloatingCard, ProfileSettings, Service, Message, AlertStatus } from "@/types/api"
 
 // QUERY KEYS CONSTANTS FOR REUSE & INVALIDATION
 export const QUERY_KEYS = {
   projects: ["projects"] as const,
+  adminProjects: ["adminProjects"] as const,
+  alerts: ["alerts"] as const,
   skills: ["skills"] as const,
   journey: ["journey"] as const,
   contactLinks: ["contactLinks"] as const,
@@ -49,6 +54,33 @@ export function useProjectsQuery() {
     queryFn: getProjects,
     staleTime: STALE_TIME,
     gcTime: GC_TIME,
+  })
+}
+
+export function useAdminProjectsQuery() {
+  return useQuery<Project[]>({
+    queryKey: QUERY_KEYS.adminProjects,
+    queryFn: getAdminProjects,
+    staleTime: 1000 * 60 * 5,
+    gcTime: GC_TIME,
+  })
+}
+
+export function useFloatingCardsQuery() {
+  return useQuery<FloatingCard[]>({
+    queryKey: QUERY_KEYS.floatingCards,
+    queryFn: getFloatingCards,
+    staleTime: STALE_TIME,
+    gcTime: GC_TIME,
+  })
+}
+
+export function useAlertStatusQuery(enabled: boolean) {
+  return useQuery<AlertStatus>({
+    queryKey: QUERY_KEYS.alerts,
+    queryFn: getAlertStatus,
+    enabled,
+    staleTime: 0,
   })
 }
 

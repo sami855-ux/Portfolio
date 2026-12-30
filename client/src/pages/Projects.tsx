@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react"
-import { Github, ExternalLink, Maximize2, ChevronLeft, ChevronRight, Layers, ArrowUpRight } from "lucide-react"
+import { Github, ExternalLink, Maximize2, ChevronLeft, ChevronRight, Layers, ArrowRight, ArrowUpRight } from "lucide-react"
 import { motion, AnimatePresence } from "framer-motion"
 import {
   Tooltip,
@@ -10,6 +10,7 @@ import {
 import type { Project } from "@/types/api"
 import { Link } from "react-router-dom"
 import { getProjectImages } from "@/lib/projectImages"
+import { homeProjects, projectPath } from "@/lib/projects"
 import { useProjectsQuery } from "@/hooks/usePortfolioQueries"
 import { Skeleton } from "@/components/ui/skeleton"
 import { SleekLightbox } from "@/components/SleekLightbox"
@@ -58,14 +59,7 @@ export const Projects = () => {
     return () => window.removeEventListener("keydown", handleKeyDown)
   }, [selectedImage])
 
-  const rawList = dbProjects || []
-  const projectList = [...rawList]
-    .sort((a, b) => {
-      const timeA = a.created_at ? new Date(a.created_at).getTime() : Number(a.id) || 0
-      const timeB = b.created_at ? new Date(b.created_at).getTime() : Number(b.id) || 0
-      return timeB - timeA
-    })
-    .slice(0, 6)
+  const projectList = homeProjects(dbProjects ?? [])
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -158,7 +152,7 @@ export const Projects = () => {
                             Case Study #{String(index + 1).padStart(2, "0")}
                           </span>
                           <h3 className="text-xl sm:text-2xl font-semibold text-white tracking-tight group-hover:text-emerald-300 transition-colors duration-300 font-outfit">
-                            {project.title}
+                            <Link to={projectPath(project)}>{project.title}</Link>
                           </h3>
                         </div>
 
@@ -230,7 +224,7 @@ export const Projects = () => {
                           style={{
                             objectPosition:
                               activePhotoIdx === 0
-                                ? (project.image_position || (project.id ? localStorage.getItem(`portfolio_project_cover_pos_${project.id}`) : null) || "50% 50%")
+                                ? (project.image_position || "50% 50%")
                                 : "50% 50%",
                           }}
                           className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover/img:scale-105"
@@ -318,6 +312,12 @@ export const Projects = () => {
                           </span>
                         ))}
                       </div>
+                      <Link
+                        to={projectPath(project)}
+                        className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-400 transition-colors hover:text-emerald-300"
+                      >
+                        View project <ArrowRight className="h-3.5 w-3.5" />
+                      </Link>
                     </div>
                   </div>
                 </motion.div>

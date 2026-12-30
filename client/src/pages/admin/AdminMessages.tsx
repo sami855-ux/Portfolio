@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react"
 import { useSearchParams } from "react-router-dom"
 import { useQueryClient } from "@tanstack/react-query"
-import { Inbox, MailOpen, Reply, Trash2 } from "lucide-react"
+import { BellRing, Inbox, MailOpen, Reply, Trash2 } from "lucide-react"
 import { toast } from "sonner"
 
+import { AlertsSheet } from "@/components/admin/AlertsSheet"
 import { ConfirmDelete, EmptyState, ErrorBanner, IconButton, PageHeader, PageLoader, Segmented } from "@/components/admin/kit"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet"
@@ -26,6 +27,7 @@ export default function AdminMessages() {
   const [searchParams, setSearchParams] = useSearchParams()
   const [filter, setFilter] = useState<"all" | "unread">("all")
   const [deleting, setDeleting] = useState<Message | null>(null)
+  const [alertsOpen, setAlertsOpen] = useState(false)
   const openId = searchParams.get("open")
   const selected = messages.find((message) => message.id === openId)
   const unread = messages.filter((message) => !message.is_read)
@@ -69,15 +71,20 @@ export default function AdminMessages() {
         title="Messages"
         description="Sent through the contact form on your site."
         actions={
-          <Segmented
-            label="Filter messages"
-            value={filter}
-            onChange={setFilter}
-            options={[
-              { value: "all", label: "All", count: messages.length },
-              { value: "unread", label: "Unread", count: unread.length },
-            ]}
-          />
+          <>
+            <Segmented
+              label="Filter messages"
+              value={filter}
+              onChange={setFilter}
+              options={[
+                { value: "all", label: "All", count: messages.length },
+                { value: "unread", label: "Unread", count: unread.length },
+              ]}
+            />
+            <Button variant="outline" size="sm" onClick={() => setAlertsOpen(true)} className="cursor-pointer">
+              <BellRing /> Alerts
+            </Button>
+          </>
         }
       />
 
@@ -168,6 +175,8 @@ export default function AdminMessages() {
           </SheetContent>
         )}
       </Sheet>
+
+      <AlertsSheet open={alertsOpen} onClose={() => setAlertsOpen(false)} />
 
       <ConfirmDelete
         noun="message"

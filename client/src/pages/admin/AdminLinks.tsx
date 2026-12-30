@@ -22,6 +22,7 @@ import {
   Field,
   FormSheet,
   IconButton,
+  NativeSelect,
   PageHeader,
   PageLoader,
   Segmented,
@@ -33,12 +34,11 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { QUERY_KEYS, useAdminContactLinksQuery, useAdminFloatingCardsQuery } from "@/hooks/usePortfolioQueries"
 import { deleteRecord, errorMessage, saveOrder, saveRecord } from "@/lib/adminRecords"
+import { CARD_SPOTS, spotOf } from "@/lib/floatingCards"
 import { cn } from "@/lib/utils"
 import type { ContactLink, FloatingCard } from "@/types/api"
 
 type View = "links" | "cards"
-
-const DEFAULT_POSITION = "top-1/2 left-1/2"
 
 const PLATFORMS: { name: string; key: string; icon: IconType }[] = [
   { name: "GitHub", key: "github", icon: FaGithub },
@@ -133,7 +133,7 @@ export default function AdminLinks() {
           {
             name: editingCard.name.trim(),
             title: editingCard.title.trim(),
-            position: editingCard.position || DEFAULT_POSITION,
+            position: spotOf(editingCard, cards.findIndex((card) => card.id === editingCard.id)),
             is_active: editingCard.is_active ?? true,
             display_order: editingCard.display_order ?? cards.length + 1,
           },
@@ -156,7 +156,7 @@ export default function AdminLinks() {
   const create = () =>
     view === "links"
       ? setEditingLink({ name: "", url: "", icon_name: "github", is_active: true })
-      : setEditingCard({ name: "", title: "", position: DEFAULT_POSITION, is_active: true })
+      : setEditingCard({ name: "", title: "", position: CARD_SPOTS[cards.length % CARD_SPOTS.length].value, is_active: true })
 
   if (linksLoading || cardsLoading) return <PageLoader />
 
@@ -164,7 +164,7 @@ export default function AdminLinks() {
     <div className="space-y-6">
       <PageHeader
         title="Social links"
-        description="Where people can find you, and the floating cards around your hero photo. Drag to change the order."
+        description="Where people can find you, and the floating cards around the photo on your home page. Drag to change the order."
         actions={
           <Button onClick={create} className="cursor-pointer">
             <Plus /> {view === "links" ? "New link" : "New card"}
@@ -330,11 +330,17 @@ export default function AdminLinks() {
             <Field label="Subtitle" required>
               <Input required value={editingCard.title} onChange={(event) => updateCard({ title: event.target.value })} />
             </Field>
-            <Field label="Position" hint="Tailwind classes, like top-2/3 -right-5.">
-              <Input
-                value={editingCard.position ?? ""}
+            <Field label="Position" hint="On phones, the cards sit in a row under your photo.">
+              <NativeSelect
+                value={spotOf(editingCard, cards.findIndex((card) => card.id === editingCard.id))}
                 onChange={(event) => updateCard({ position: event.target.value })}
-              />
+              >
+                {CARD_SPOTS.map((spot) => (
+                  <option key={spot.value} value={spot.value}>
+                    {spot.label}
+                  </option>
+                ))}
+              </NativeSelect>
             </Field>
             <SwitchRow
               label="Visible"

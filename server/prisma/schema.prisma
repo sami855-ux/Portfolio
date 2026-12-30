@@ -34,6 +34,7 @@ model OAuthCode {
 
 model Project {
   id           String   @id @default(uuid()) @db.Uuid
+  slug         String?  @unique
   title        String
   description  String
   category     String   @default("Fullstack")
@@ -49,10 +50,12 @@ model Project {
   solutions    String[] @default([])
   architecture String   @default("")
   results      String   @default("")
+  isPublished  Boolean  @default(true) @map("is_published")
+  displayOrder Int      @default(0) @map("display_order")
   createdAt    DateTime @default(now()) @map("created_at")
   updatedAt    DateTime @updatedAt @map("updated_at")
 
-  @@index([createdAt(sort: Desc)])
+  @@index([isPublished, displayOrder])
   @@map("projects")
 }
 
@@ -139,6 +142,9 @@ model ProfileSettings {
   email           String
   phone           String   @default("")
   location        String   @default("Addis Ababa, Ethiopia")
+  siteTitle       String   @default("") @map("site_title")
+  siteDescription String   @default("") @map("site_description")
+  shareImage      String   @default("") @map("share_image")
   createdAt       DateTime @default(now()) @map("created_at")
   updatedAt       DateTime @updatedAt @map("updated_at")
 

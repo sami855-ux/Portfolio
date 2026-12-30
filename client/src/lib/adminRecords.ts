@@ -1,4 +1,5 @@
 import { apiClient } from "@/lib/api"
+import type { Project } from "@/types/api"
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
 
@@ -90,4 +91,12 @@ export async function saveOrder<T extends { id?: string; display_order?: number 
       )
     )
   )
+}
+
+export async function saveProjectOrder(projects: Project[]) {
+  if (showsDefaults(projects)) {
+    await storeDefaults<Project>("projects", projects)
+    return
+  }
+  await apiClient.saveProjectOrder(projects.map((project) => project.id).filter(isPersisted))
 }
