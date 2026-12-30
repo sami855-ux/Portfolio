@@ -1,0 +1,1 @@
+ALTER TABLE "projects" ADD COLUMN IF NOT EXISTS "image_position" TEXT NOT NULL DEFAULT '50% 50%';

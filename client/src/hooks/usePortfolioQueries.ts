@@ -8,10 +8,12 @@ import {
   getAdminFloatingCards,
   getProfileSettings,
   getServices,
+  getAdminServices,
+  getMessages,
   updateProfileSettings,
   submitContactMessage,
 } from "@/lib/api"
-import type { Project, Skill, JourneyItem, ContactLink, FloatingCard, ProfileSettings, Service } from "@/types/api"
+import type { Project, Skill, JourneyItem, ContactLink, FloatingCard, ProfileSettings, Service, Message } from "@/types/api"
 
 // QUERY KEYS CONSTANTS FOR REUSE & INVALIDATION
 export const QUERY_KEYS = {
@@ -25,6 +27,7 @@ export const QUERY_KEYS = {
   profileSettings: ["profileSettings"] as const,
   messages: ["messages"] as const,
   services: ["services"] as const,
+  adminServices: ["adminServices"] as const,
 }
 
 const STALE_TIME = 1000 * 60 * 15 // 15 minutes cache
@@ -91,6 +94,24 @@ export function useAdminFloatingCardsQuery() {
     queryFn: getAdminFloatingCards,
     staleTime: 1000 * 60 * 5,
     gcTime: GC_TIME,
+  })
+}
+
+export function useAdminServicesQuery() {
+  return useQuery<Service[]>({
+    queryKey: QUERY_KEYS.adminServices,
+    queryFn: getAdminServices,
+    staleTime: 1000 * 60 * 5,
+    gcTime: GC_TIME,
+  })
+}
+
+export function useMessagesQuery() {
+  return useQuery<Message[]>({
+    queryKey: QUERY_KEYS.messages,
+    queryFn: getMessages,
+    staleTime: 1000 * 30,
+    refetchOnWindowFocus: true,
   })
 }
 

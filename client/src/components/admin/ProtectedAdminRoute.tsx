@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 import { Navigate, Outlet } from "react-router-dom"
 import { apiClient, isApiConfigured } from "@/lib/api"
+import { PageLoader } from "@/components/admin/kit"
 
 export const ProtectedAdminRoute = () => {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null)
@@ -22,8 +23,8 @@ export const ProtectedAdminRoute = () => {
 
   if (isAuthenticated === null) {
     return (
-      <div className="min-h-screen bg-[#0f172a] text-white flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-emerald-500"></div>
+      <div className="admin flex min-h-dvh items-center justify-center">
+        <PageLoader />
       </div>
     )
   }

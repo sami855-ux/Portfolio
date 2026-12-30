@@ -99,7 +99,7 @@ export function SheetContent({
         transition={{ duration: 0.2 }}
         onClick={handleClose}
         className={cn(
-          "fixed inset-0 bg-black/80 backdrop-blur-sm z-40 cursor-pointer",
+          "fixed inset-0 z-40 bg-black/60 backdrop-blur-[2px]",
           overlayClassName
         )}
       />
@@ -110,9 +110,11 @@ export function SheetContent({
         initial={variant.initial}
         animate={variant.animate}
         exit={variant.exit}
-        transition={{ type: "spring", stiffness: 380, damping: 32 }}
+        transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+        role="dialog"
+        aria-modal="true"
         className={cn(
-          "fixed z-50 bg-[#1e1e1e] border-[#2e2e2e] text-white shadow-2xl p-6 overflow-y-auto flex flex-col justify-between",
+          "fixed z-50 flex flex-col bg-popover text-popover-foreground shadow-2xl",
           variant.containerClass,
           className
         )}
@@ -121,13 +123,13 @@ export function SheetContent({
           <button
             type="button"
             onClick={handleClose}
-            className="absolute top-5 right-5 p-2 rounded-full text-gray-400 hover:text-white hover:bg-[#2c2c2c] transition-colors cursor-pointer"
-            title="Close Sheet"
+            className="absolute top-4 right-4 inline-flex size-8 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+            aria-label="Close"
           >
-            <X className="w-5 h-5" />
+            <X className="size-4" />
           </button>
         )}
-        <div className="space-y-6 flex-1">{children}</div>
+        {children}
       </motion.div>
     </div>
   )
@@ -139,7 +141,7 @@ export function SheetHeader({
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn("space-y-1.5 text-left border-b border-[#2e2e2e] pb-4 pr-8", className)}
+      className={cn("space-y-1 border-b px-6 py-5 pr-14 text-left", className)}
       {...props}
     />
   )
@@ -151,7 +153,7 @@ export function SheetTitle({
 }: React.HTMLAttributes<HTMLHeadingElement>) {
   return (
     <h2
-      className={cn("text-xl font-bold text-white tracking-tight", className)}
+      className={cn("text-base font-semibold", className)}
       {...props}
     />
   )
@@ -163,7 +165,7 @@ export function SheetDescription({
 }: React.HTMLAttributes<HTMLParagraphElement>) {
   return (
     <p
-      className={cn("text-xs text-gray-400 leading-relaxed", className)}
+      className={cn("text-[13px] text-muted-foreground", className)}
       {...props}
     />
   )
@@ -175,7 +177,7 @@ export function SheetFooter({
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn("pt-4 border-t border-[#2e2e2e] flex flex-row items-center justify-end gap-3 mt-6", className)}
+      className={cn("flex flex-row items-center justify-end gap-2 border-t px-6 py-4", className)}
       {...props}
     />
   )

@@ -91,6 +91,23 @@ describe("Full CRUD Integration Tests (Real PostgreSQL Instance)", () => {
       expect(res.body.data.images).toEqual(updatedImages)
     })
 
+    it("keeps the exact photo order and cover after reordering", async () => {
+      const reordered = ["screen3", "cover", "screen2", "screen1"].map(
+        (name) => `https://res.cloudinary.com/demo/image/upload/${name}.png`
+      )
+      const res = await request(app)
+        .patch(`/api/admin/projects/${createdId}`)
+        .set("Authorization", `Bearer ${token}`)
+        .send({ image: reordered[0], images: reordered, image_position: "50% 0%" })
+      expect(res.status).toBe(200)
+
+      const check = await request(app).get("/api/public/projects")
+      const found = check.body.data.find((p: any) => p.id === createdId)
+      expect(found.images).toEqual(reordered)
+      expect(found.image).toBe(reordered[0])
+      expect(found.image_position).toBe("50% 0%")
+    })
+
     it("deletes the project via Admin API", async () => {
       const res = await request(app)
         .delete(`/api/admin/projects/${createdId}`)

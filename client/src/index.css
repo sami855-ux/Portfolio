@@ -147,6 +147,32 @@ body {
   --sidebar-ring: oklch(0.556 0 0);
 }
 
+.admin {
+  color-scheme: dark;
+  --radius: 0.625rem;
+  --background: #09090b;
+  --foreground: #ededf0;
+  --card: #111113;
+  --card-foreground: #ededf0;
+  --popover: #161619;
+  --popover-foreground: #ededf0;
+  --primary: #f4f4f5;
+  --primary-foreground: #09090b;
+  --secondary: #1c1c20;
+  --secondary-foreground: #ededf0;
+  --muted: #18181b;
+  --muted-foreground: #9b9ba6;
+  --accent: #1f1f23;
+  --accent-foreground: #ffffff;
+  --destructive: #f87171;
+  --border: rgb(255 255 255 / 8%);
+  --input: rgb(255 255 255 / 12%);
+  --ring: #34d399;
+  --sidebar: #0c0c0e;
+  background: var(--background);
+  color: var(--foreground);
+}
+
 @layer base {
   :root {
     --font-outfit: "Outfit", sans-serif;
@@ -172,6 +198,21 @@ body {
 
   * {
     border-color: var(--border);
+  }
+
+  .admin :is(input, button, select, textarea) {
+    background: transparent;
+    color: inherit;
+  }
+
+  .admin select option {
+    background: var(--popover);
+    color: var(--popover-foreground);
+  }
+
+  .admin :is(a, button, select, summary, [role="button"]):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
   }
 }
 
