@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/tooltip"
 import type { Project } from "@/types/api"
 import { Link } from "react-router-dom"
+import { getProjectImages } from "@/lib/projectImages"
 import { useProjectsQuery } from "@/hooks/usePortfolioQueries"
 import { Skeleton } from "@/components/ui/skeleton"
 import { SleekLightbox } from "@/components/SleekLightbox"
@@ -17,35 +18,8 @@ export const defaultImg =
   "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=800&q=80"
 
 export const parseProjectImages = (p: Project): string[] => {
-  let list: string[] = []
-  if (Array.isArray(p.images) && p.images.length > 0) {
-    list = p.images.filter(Boolean)
-  } else if (typeof p.images === "string" && (p.images as string).trim().length > 0) {
-    try {
-      const parsed = JSON.parse(p.images as string)
-      if (Array.isArray(parsed)) list = parsed.filter(Boolean)
-      else list = (p.images as string).split(",").map((s) => s.trim()).filter(Boolean)
-    } catch {
-      list = (p.images as string).split(",").map((s) => s.trim()).filter(Boolean)
-    }
-  }
-
-  if (p.id) {
-    try {
-      const local = localStorage.getItem(`portfolio_project_images_${p.id}`)
-      if (local) {
-        const parsedLocal = JSON.parse(local)
-        if (Array.isArray(parsedLocal) && parsedLocal.length > 0) {
-          list = Array.from(new Set([...list, ...parsedLocal])).filter(Boolean)
-        }
-      }
-    } catch (e) { }
-  }
-
-  if (p.image && !list.includes(p.image)) {
-    list.unshift(p.image)
-  }
-  return list.length > 0 ? list : [defaultImg]
+  const images = getProjectImages(p)
+  return images.length > 0 ? images : [defaultImg]
 }
 
 export const Projects = () => {

@@ -6,6 +6,7 @@ import type {
   ProfileSettings,
   FloatingCard,
   Service,
+  Message,
 } from "@/types/api"
 
 const API_URL = (import.meta.env.VITE_API_URL || "/api").replace(/\/$/, "")
@@ -22,7 +23,8 @@ async function request<T>(path: string, init: RequestInit = {}, authenticated = 
     const token = localStorage.getItem(TOKEN_KEY)
     if (token) headers.set("Authorization", `Bearer ${token}`)
   }
-  const response = await fetch(`${API_URL}${path}`, { ...init, headers })
+  const cache = path.startsWith("/public/") && localStorage.getItem(TOKEN_KEY) ? "no-cache" : init.cache
+  const response = await fetch(`${API_URL}${path}`, { ...init, headers, cache })
   const payload = response.status === 204 ? null : await response.json().catch(() => null)
   if (!response.ok) throw new Error(payload?.error?.message || `Request failed (${response.status})`)
   return payload?.data as T
@@ -390,6 +392,18 @@ export async function getServices(): Promise<Service[]> {
     return defaultServices
   }
 }
+
+export async function getAdminServices(): Promise<Service[]> {
+  const { data } = await apiClient.from<Service[]>("services").select("*")
+  return data?.length ? data : getServices()
+}
+
+export async function getMessages(): Promise<Message[]> {
+  const { data, error } = await apiClient.from<Message[]>("messages").select("*")
+  if (error) throw new Error(error.message)
+  return data ?? []
+}
+
 export async function getProjects(): Promise<Project[]> {
   try {
     const data = await request<Project[]>("/public/projects")
